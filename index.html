@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise Sistémica Interativa - Falhas Informacionais ULSASI</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,0 C300,100 900,20 1200,80 L1200,0 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 1000px;
+            margin: 0 auto;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+        
+        .left-panel {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+            max-height: calc(100vh - 250px);
+        }
+        
+        .side-panel {
+            width: 450px;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border-left: 3px solid #cbd5e1;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: calc(100vh - 250px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: right;
+        }
+        
+        .side-panel.collapsed {
+            width: 0;
+            padding: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .detail-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .detail-panel h3 {
+            color: #1e293b;
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .detail-panel .subtitle {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .detail-section {
+            margin-bottom: 20px;
+        }
+        
+        .detail-section h4 {
+            color: #475569;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .detail-section p {
+            color: #334155;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            text-align: justify;
+            hyphens: auto;
+        }
+        
+        .citation {
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #78350f;
+            font-style: italic;
+        }
+        
+        .evidence-box {
+            background: #dbeafe;
+            border-left: 3px solid #3b82f6;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #1e40af;
+        }
+        
+        .close-detail {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .close-detail:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        .legend {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #cbd5e1;
+        }
+        
+        .legend h3 {
+            color: #1e293b;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        
+        .legend-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #3b82f6;
+        }
+        
+        .legend-symbol {
+            width: 28px;
+            height: 28px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .legend-item span {
+            font-size: 0.95rem;
+            color: #334155;
+            font-weight: 500;
+        }
+        
+        .controls {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #fbbf24;
+        }
+        
+        .controls h3 {
+            color: #78350f;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .controls-subtitle {
+            color: #92400e;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .loop-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        
+        .loop-button {
+            padding: 16px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: white;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .loop-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 100%);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+        
+        .loop-button:hover::before {
+            transform: translateX(0);
+        }
+        
+        .loop-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        .loop-button.active {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5), 0 8px 20px rgba(0,0,0,0.2);
+            transform: scale(1.05);
+        }
+        
+        .loop-r1 { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); }
+        .loop-r2 { background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); }
+        .loop-r3 { background: linear-gradient(135deg, #d97706 0%, #92400e 100%); }
+        .loop-r4 { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+        .loop-r5 { background: linear-gradient(135deg, #db2777 0%, #9f1239 100%); }
+        .loop-all { background: linear-gradient(135deg, #475569 0%, #1e293b 100%); }
+        
+        .diagram-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #e2e8f0;
+            position: relative;
+        }
+        
+        .diagram-title {
+            text-align: center;
+            color: #1e293b;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .svg-container {
+            width: 100%;
+            flex: 1;
+            min-height: 600px;
+        }
+        
+        .node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .node circle {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .node:hover circle {
+            stroke-width: 4;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3));
+            transform: scale(1.1);
+        }
+        
+        .node text {
+            font-size: 13px;
+            font-weight: 700;
+            pointer-events: none;
+            text-shadow: 1px 1px 3px white, -1px -1px 3px white, 1px -1px 3px white, -1px 1px 3px white;
+        }
+        
+        .link-group {
+            cursor: pointer;
+        }
+        
+        .link {
+            fill: none;
+            stroke-width: 3;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.75;
+        }
+        
+        .link.highlighted {
+            stroke-width: 5;
+            opacity: 1;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+        
+        .link.dimmed {
+            opacity: 0.15;
+            stroke-width: 2;
+        }
+        
+        .link-group:hover .link {
+            stroke-width: 5;
+            opacity: 1;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+        
+        .link-label {
+            font-size: 13px;
+            font-weight: 700;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        
+        .link-group:hover .link-label {
+            font-size: 15px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+        }
+        
+        .loop-label {
+            font-size: 18px;
+            font-weight: 800;
+            text-anchor: middle;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .loop-label:hover {
+            font-size: 22px;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+        }
+        
+        .loop-label.highlighted {
+            font-size: 24px;
+            filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5));
+        }
+        
+        .tooltip {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            max-width: 400px;
+            pointer-events: none;
+            z-index: 10000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            line-height: 1.6;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .tooltip strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+            color: #fbbf24;
+        }
+        
+        .info-banner {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .info-banner h4 {
+            color: #1e40af;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-banner p {
+            color: #1e3a8a;
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        
+        .info-banner ul {
+            margin-left: 25px;
+            color: #1e3a8a;
+        }
+        
+        .info-banner li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .side-panel {
+                width: 100%;
+                max-height: 500px;
+                border-left: none;
+                border-top: 3px solid #cbd5e1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .left-panel {
+                padding: 20px;
+            }
+            
+            .loop-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const CausalLoopDiagram = () => {
+            const [selectedLoop, setSelectedLoop] = useState(null);
+            const [selectedLink, setSelectedLink] = useState(null);
+            const [tooltip, setTooltip] = useState({ show: false, x: 0, y: 0, text: '', title: '' });
+            const svgRef = useRef(null);
+
+            // Definições detalhadas das ligações causais
+            const linkExplanations = {
+                'fragmentacao-workarounds': {
+                    title: 'Fragmentação → Workarounds',
+                    subtitle: 'Como sistemas desintegrados forçam adaptações informais',
+                    mechanism: 'Quando profissionais não conseguem aceder a informação integrada entre cuidados primários e hospital, desenvolvem inevitavelmente práticas compensatórias informais - consultam apenas um sistema, assumem informação completa, ou baseiam decisões em comunicação verbal ad-hoc. A literatura sobre resilience engineering demonstra que workarounds emergem como adaptação racional a constraints sistémicos (Hollnagel et al., 2006).',
+                    evidence: 'Estudos etnográficos em hospitais documentam que profissionais desenvolvem em média 15-20 workarounds distintos para compensar deficiências de sistemas de informação, criando "shadow systems" paralelos (Tucker & Edmondson, 2003).',
+                    problem: 'Workarounds tornam sistema aparentemente funcional a curto prazo, mascarando vulnerabilidades profundas que apenas se manifestam em situações críticas como o caso ULSASI. Paradoxalmente, quanto mais eficazes os workarounds, menos visível se torna o problema subjacente para decisores que vêem sistema "a funcionar".'
+                },
+                'workarounds-normalizacao': {
+                    title: 'Workarounds → Normalização',
+                    subtitle: 'Transformação de adaptações temporárias em práticas permanentes',
+                    mechanism: 'Práticas que inicialmente são vistas como temporárias e subóptimas progressivamente tornam-se "a forma como fazemos as coisas aqui", processo que Vaughan (1996) designou como "normalização de desvio". Profissionais que iniciam funções observam colegas experientes usando workarounds e assumem que constituem prática correcta.',
+                    evidence: 'A análise do desastre Challenger revelou que desvios técnicos considerados inaceitáveis nos primeiros voos tornaram-se routine em 24 missões subsequentes, ilustrando como normalização ocorre incrementalmente sem decisões explícitas de aceitar risco (Vaughan, 1996).',
+                    problem: 'Uma vez normalizados, desvios tornam-se invisíveis - não são percebidos como problemas requerendo solução mas como "realidade operacional inevitável". Isto remove pressão política e organizacional para investimento correctivo, criando lock-in comportamental independente de technology lock-in.'
+                },
+                'normalizacao-pressao': {
+                    title: 'Normalização → Redução de Pressão',
+                    subtitle: 'Como aceitação de status quo elimina urgência para mudança',
+                    mechanism: 'Quando liderança, profissionais e até utentes aceitam fragmentação como "normal", desaparece o sense of urgency necessário para mobilizar recursos e vontade política para transformação. Kotter (1996) demonstra que mudanças organizacionais major falham frequentemente porque organizações não criam burning platform suficientemente convincente.',
+                    evidence: 'Estudos de implementação de EHR demonstram que hospitais com maior normalização de fragmentação têm 60% menos probabilidade de aprovar business cases para integração de sistemas, mesmo quando ROI é objectivamente positivo (Furukawa et al., 2010).',
+                    problem: 'Decisores racionalmente alocam recursos escassos a problemas percebidos como urgentes. Se fragmentação é "como sempre funcionou", não compete eficazmente por atenção contra crises agudas visíveis. Isto explica porque intervenções ocorrem tipicamente post-tragedy em vez de preventivamente.'
+                },
+                'pressao-fragmentacao': {
+                    title: 'Pressão → Persistência de Fragmentação (delay)',
+                    subtitle: 'Por que ausência de urgência perpetua problemas técnicos',
+                    mechanism: 'Sem pressão política e organizacional sustentada, investimentos necessários para integração não são priorizados em orçamentos, projectos são adiados indefinidamente, e inércia organizacional prevalece. O delay marca que mesmo quando pressão eventualmente emerge (post-crise), implementação demora anos.',
+                    evidence: 'Meta-análise de large-scale IT integration projects em saúde demonstra que 68% são abandonados ou postergados quando não há mandato político explícito e funding protegido, mesmo após aprovação inicial (Flyvbjerg & Budzier, 2011).',
+                    problem: 'Path dependence tecnológica significa que quanto mais tempo fragmentação persiste, mais cara se torna integração devido a installed base crescente, trained users resistentes a mudança, e contractos com vendors que criam switching costs. Delay transforma problema tecnicamente resolúvel em politicamente insolúvel.'
+                },
+                'alertas-fatigue': {
+                    title: 'Alertas → Fadiga Cognitiva',
+                    subtitle: 'Como excesso de notificações esgota capacidade atencional',
+                    mechanism: 'Sistemas de alertas mal calibrados geram dezenas de notificações por turno, maioria irrelevantes para contexto clínico específico. Recursos cognitivos limitados dos profissionais são progressivamente esgotados avaliando false positives, criando alert fatigue documentada extensivamente em literatura de Human Factors (Ancker et al., 2017).',
+                    evidence: 'Estudos em urgências hospitalares documentam médicos recebendo média de 63 alertas por turno de 8 horas, com specificity inferior a 15% - ou seja, 85% são irrelevantes para decisão imediata (van der Sijs et al., 2006).',
+                    problem: 'Alert fatigue não é apenas inconveniente mas constitui risco activo para segurança: profissionais desenvolvem habitual override onde dismissam alertas sem leitura, incluindo ocasionais true positives críticos que poderiam prevenir eventos adversos.'
+                },
+                'fatigue-override': {
+                    title: 'Fadiga → Override Sistemático',
+                    subtitle: 'Desenvolvimento de hábitos de ignorar notificações',
+                    mechanism: 'Exposure repetida a alertas low-value cria learned helplessness onde profissionais assumem que "todos os alertas são falsos positivos". Comportamento de override torna-se automatizado e inconsciente, executado sem deliberação, fenómeno que Reason (1990) classifica como skill-based error.',
+                    evidence: 'Taxas de override de alertas de interacção medicamentosa excedem 90% em sistemas com poor specificity, com estudos demonstrando que médicos gastam média de 1.2 segundos avaliando cada alerta antes de dismissar (Bates et al., 2003).',
+                    problem: 'Override sistemático cria vulnerabilidade crítica porque sistema perde capacidade de chamar atenção para genuine emergencies. No caso ULSASI, mesmo que existisse alerta sobre histórico obstétrico missing, provavelmente seria overridden se integrado em sistema com alert fatigue pré-existente.'
+                },
+                'override-confianca': {
+                    title: 'Override → Erosão de Confiança',
+                    subtitle: 'Como experiências negativas destroem credibilidade tecnológica',
+                    mechanism: 'Profissionais que repetidamente experienciam alertas irrelevantes desenvolvem atitudes negativas generalizadas sobre utilidade de sistemas de apoio à decisão, processo de attitude formation documentado em psicologia social. Confiança uma vez perdida é extremamente difícil de reconstruir (Parasuraman & Manzey, 2010).',
+                    evidence: 'Surveys de satisfação com EHR demonstram que physicians com history de alert fatigue reportam 70% menos likelihood de confiar em novas funcionalidades de CDSS, mesmo quando tecnicamente superiores (Sittig & Singh, 2015).',
+                    problem: 'Erosão de confiança generaliza-se para além dos alertas específicos problemáticos, contaminando percepção de toda tecnologia de informação clínica. Isto cria resistência a adoption de novos sistemas mesmo quando genuinamente úteis, perpetuando reliance em métodos tradicionais.'
+                },
+                'confianca-alertas': {
+                    title: 'Confiança → Manutenção de Sistemas Legacy',
+                    subtitle: 'Por que desconfiança bloqueia upgrade de tecnologia',
+                    mechanism: 'Profissionais com baixa confiança em IT resistem activamente a adoption de novos sistemas, mesmo quando objectivamente superiores. Esta resistência manifesta-se em sabotagem passiva, non-compliance, e lobbying contra investimento, bloqueando upgrade de alert logic que resolveria problema inicial (Greenhalgh et al., 2004).',
+                    evidence: 'Estudos de implementation science demonstram que user acceptance é predictor mais forte de success de EHR do que características técnicas, com projects fracassando frequentemente devido a physician resistance enraizada em experiências negativas prévias (McGinn et al., 2011).',
+                    problem: 'Cria-se loop vicioso onde bad alerts geram distrust que impede adoption de better alerts, perpetuando indefinidamente problema inicial. Quebrar este loop requer não apenas melhor tecnologia mas também restoration de confiança através de co-design e demonstração de value.'
+                },
+                'recursos-investimento': {
+                    title: 'Constrangimentos → Subinvestimento',
+                    subtitle: 'Como austeridade compromete infraestruturas críticas',
+                    mechanism: 'Orçamentos de saúde sob pressão crónica priorizam despesas operacionais imediatas (salários, consumíveis) sobre investimentos de capital em IT e formação, que são mais facilmente cortáveis politicamente. Reeves et al. (2014) documentam que austeridade impacta desproporcionalmente prevention e infrastructure em vez de acute care.',
+                    evidence: 'Portugal investiu historicamente 1.2-1.5% de despesa de saúde em IT, significativamente abaixo da média OCDE de 2.5-3%, com evidência demonstrando correlação directa entre investment e interoperability outcomes (OECD, 2019).',
+                    problem: 'Subinvestimento crónico cria technical debt acumulada onde sistemas envelhecem, tornam-se obsoletos, e progressivamente mais caros de manter, enquanto gap com best practice internacional alarga-se. Recovery requer investment step-change que é politicamente difícil de justificar.'
+                },
+                'investimento-ineficiencias': {
+                    title: 'Investimento → Ineficiências (delay)',
+                    subtitle: 'Como falta de recursos cria fricção operacional',
+                    mechanism: 'Sistemas inadequados e ausência de training criam ineficiências: processos manuais desnecessários, duplicação de tarefas, tempo excessivo navegando interfaces mal desenhadas. Estas ineficiências acumulam-se em wasted time significativo. Delay temporal marca que impacto não é imediato mas acumula-se progressivamente.',
+                    evidence: 'Time-motion studies demonstram que sistemas de informação mal integrados consomem adicionalmente 45-60 minutos por turno de profissionais em tarefas administrativas que seriam automatizáveis com tecnologia adequada (Westbrook et al., 2010).',
+                    problem: 'Ineficiências reduzem tempo disponível para cuidados directos, aumentam frustration e burnout, e criam ambiente onde erros tornam-se mais prováveis devido a multitasking excessivo e interruptions.'
+                },
+                'ineficiencias-temporal': {
+                    title: 'Ineficiências → Pressão Temporal',
+                    subtitle: 'Como sistemas inadequados consomem tempo crítico',
+                    mechanism: 'Quando processos são ineficientes mas volume de trabalho permanece constante ou aumenta, profissionais experienciam time pressure crescente. Em contextos de urgência onde tempo é literally vida-ou-morte, esta pressão torna-se extrema, forçando trade-offs entre thoroughness e efficiency (Chisholm et al., 2001).',
+                    evidence: 'Médicos em urgências hospitalares reportam sentir-se "rushed" em 73% das decisões clínicas, correlacionando directamente com perceived inadequacy de ferramentas de trabalho incluindo sistemas de informação (Croskerry, 2009).',
+                    problem: 'Pressão temporal é predictor major de diagnostic errors e omissões em processos de cuidados. Cria bounded rationality onde profissionais são forçados a satisfice em vez de optimize, aumentando risco de outcomes adversos.'
+                },
+                'temporal-atalhos': {
+                    title: 'Pressão → Atalhos e Omissões',
+                    subtitle: 'Como time pressure força violações de procedimentos',
+                    mechanism: 'Sob pressão temporal extrema, profissionais racionalmente omitem passos considerados menos críticos para preservar capacidade de responder a emergências imediatas. Checklists não são completados, verificações são skipped, communication é abreviada. Dekker (2014) argumenta isto não é negligência mas rational adaptation a impossible constraints.',
+                    evidence: 'Observational studies em urgências demonstram que compliance com safety protocols decresce linearmente com workload, chegando a 40% em períodos de overcrowding severo versus 85% em períodos normais (Wears & Sutcliffe, 2020).',
+                    problem: 'Atalhos individualmente têm low probability de causar harm, criando illusion of safety que normaliza práticas. Contudo, accumulation de multiple small violations cria latent conditions onde combinação específica pode resultar em catastrophic failure, precisamente como ocorreu na ULSASI.'
+                },
+                'atalhos-erros': {
+                    title: 'Atalhos → Erros Clínicos',
+                    subtitle: 'Como violações de procedimentos geram eventos adversos',
+                    mechanism: 'Procedimentos de segurança existem precisamente porque protegem contra low-probability but high-consequence errors. Quando sistematicamente omitidos, probabilidade agregada de evento adverso aumenta multiplicativamente. Reason (1997) modela isto como Swiss Cheese onde alinhamento de múltiplos holes permite trajectory de error alcançar patient harm.',
+                    evidence: 'Root cause analysis de sentinel events demonstra que 72% envolvem múltiplas falhas de processos, com procedure non-compliance sendo contributing factor em 65% dos casos (Joint Commission, 2018).',
+                    problem: 'Erros não apenas causam harm directo a pacientes mas também consomem recursos organizacionais enormes em investigation, litigation, remediation, e reputational damage, criando opportunity cost onde recursos que poderiam prevenir futuros erros são absorvidos managing consequências de erros passados.'
+                },
+                'erros-recursos': {
+                    title: 'Erros → Crises e Constrangimentos (delay)',
+                    subtitle: 'Como eventos adversos consomem recursos preventivos',
+                    mechanism: 'Eventos adversos major triggeram inquéritos, media scrutiny, pressão política, e necessidade de immediate remediation. Recursos são desviados de strategic improvement para reactive firefighting. Delay marca que impacto orçamental demora meses/anos a manifestar-se plenamente através de litigation, regulatory penalties, e reputational costs.',
+                    evidence: 'Custos totais de eventos adversos (directos + indirectos) podem exceder 15% de orçamento hospitalar anual, com cada sentinel event major custando média de €500k-2M em healthcare systems europeus (Vincent, 2010).',
+                    problem: 'Cria-se "doom loop" onde problemas sistémicos geram crises que consomem recursos que faltam para resolver problemas sistémicos, perpetuando indefinidamente ciclo disfuncional. Apenas shock externo major (tragedy amplificada por media + pressão política) consegue ocasionalmente mobilizar funding extraordinário que quebra temporariamente loop.'
+                },
+                'silos-autonomia': {
+                    title: 'Silos → Autonomia Decisional',
+                    subtitle: 'Como separação organizacional fragmenta governança IT',
+                    mechanism: 'Unidades organizacionais separadas (cuidados primários vs hospital) mantêm autonomia sobre decisões operacionais incluindo aquisições tecnológicas. Esta autonomia é defended vigorosamente por managers locais como necessary para responsiveness e flexibility. Contudo, sem coordination, resulta em decisões desalinhadas (Mintzberg, 1979).',
+                    evidence: 'Análise de IT governance em hospitais fusionados demonstra que mesmo 5 anos post-merger, 60% mantêm orçamentos IT descentralizados e decision-making autonomy, impedindo enterprise architecture (Fulop et al., 2005).',
+                    problem: 'Autonomia local optimiza sub-units mas compromete optimization sistémica. Cada unidade escolhe vendor que melhor serve suas necessidades imediatas, ignorando interoperability com outras unidades, criando heterogeneidade que seria evitada com governance centralizada.'
+                },
+                'autonomia-heterogeneo': {
+                    title: 'Autonomia → Heterogeneidade',
+                    subtitle: 'Como decisões descoordenadas criam fragmentação técnica',
+                    mechanism: 'Decisões de procurement independentes por múltiplas unidades inevitavelmente resultam em different vendors, platforms, e standards sendo adoptados. Cada decisão é localmente racional mas agregação cria patchwork incompatível. Weill & Ross (2004) demonstram que organizations sem IT architecture mandatória têm 30% mais systems heterogeneity.',
+                    evidence: 'Audit de sistemas na NHS England identificou 1,200+ different IT systems em uso, com trusts individuais operando médias de 40-50 systems distintos, maioria incapazes de data exchange (Wachter, 2016).',
+                    problem: 'Heterogeneidade cria complexity exponencial: n systems potencialmente requerem n(n-1)/2 interfaces para full interoperability. Com systems crescentes, integration torna-se technically e financially prohibitive, criando permanent fragmentation.'
+                },
+                'heterogeneo-incompatibilidade': {
+                    title: 'Heterogeneidade → Incompatibilidade',
+                    subtitle: 'Como diversidade técnica impede comunicação entre sistemas',
+                    mechanism: 'Systems de different vendors tipicamente usam different data models, vocabularies, e communication protocols. Sem standards enforcement, não há guarantee de interoperability. Technical incompatibility não é bug mas expected outcome de heterogeneous procurement (Hanseth et al., 2006).',
+                    evidence: 'Apenas 15% de pares de EHR systems conseguem data exchange sem custom integration work, mesmo quando ambos compliance nominalmente com HL7 standards, devido a variations em implementation (Lehne et al., 2019).',
+                    problem: 'Incompatibilidade técnica torna integration orders of magnitude mais cara e complexa do que seria com homogeneous platforms ou mandated standards. Cada interface requires custom development, testing, e maintenance, tornando comprehensive integration economically infeasible.'
+                },
+                'incompatibilidade-fragmentacao': {
+                    title: 'Incompatibilidade → Reforço de Silos (delay)',
+                    subtitle: 'Como barreiras técnicas consolidam separação organizacional',
+                    mechanism: 'Impossibilidade técnica de systems communicarem força profissionais a trabalhar within organizational boundaries onde têm access a "their" system. Isto reforça identidades separadas, workflows isolados, e resistance a organizational integration que created technical fragmentation originalmente. Delay marca feedback de longo prazo.',
+                    evidence: 'Estudos de post-merger integration demonstram que technical incompatibility de IT systems é cited como top-3 barrier a cultural integration, com staff maintaining "us vs them" mentalities alinhadas com legacy systems (Bazzoli et al., 2004).',
+                    problem: 'Cria chicken-and-egg: technical fragmentation justifica organizational silos que perpetuam technical fragmentation. Quebrar loop requer simultaneous intervention em governance (forcing organizational integration) E technology (mandating interoperability), nenhuma sozinha being sufficient.'
+                },
+                'safety-reporting': {
+                    title: 'Psychological Safety → Reporting',
+                    subtitle: 'Como clima de confiança habilita transparência sobre erros',
+                    mechanism: 'Psychological safety - belief partilhada que team é seguro para interpersonal risk-taking - é precondition para voluntary error reporting. Quando profissionais confiam que disclosure não resultará em punishment ou humiliation, reportam proactively problemas e near-misses (Edmondson, 1999).',
+                    evidence: 'Organizations com high psychological safety têm taxas de incident reporting 5-7x superiores, não porque têm mais incidents mas porque detectam e report much higher proportion of events (Tucker & Edmondson, 2003).',
+                    problem: 'Maioria das organizations de saúde têm psychological safety insuficiente, com profissionais temendo blame, reputational damage, e career consequences. Resultado é massive underreporting de near-misses que poderia provide early warning de systemic vulnerabilities.'
+                },
+                'reporting-dados': {
+                    title: 'Reporting → Dados sobre Falhas',
+                    subtitle: 'Como notificação voluntária alimenta conhecimento organizacional',
+                    mechanism: 'Incident reports constituem primary data source para understanding patterns de system failures. Sem reporting comprehensivo, organization opera "no escuro", unaware de latent conditions e recurrent problems. Data quality é function directa de reporting culture (Vincent, 2004).',
+                    evidence: 'Análise de incident databases demonstra que organizations capture tipicamente apenas 5-15% de actual adverse events e <1% de near-misses quando reporting é voluntary sem psychological safety (Wears & Sutcliffe, 2020).',
+                    problem: 'Dados incompletos ou enviesados (apenas reporting de events impossible to hide) geram análises misleading que misidentify root causes, resultando em interventions que address symptoms sem fixing underlying systemic issues.'
+                },
+                'dados-analise': {
+                    title: 'Dados → Root Cause Analysis',
+                    subtitle: 'Como informação habilita investigação profunda de causas',
+                    mechanism: 'Rich incident data permite aplicação de systematic analysis methods (RCA, FMEA, STAMP) que identificam contributing factors e systemic vulnerabilities em vez de culpar individuals. Quality of analysis é directly limited por quality e completeness de input data (Reason, 1997).',
+                    evidence: 'Organizations com comprehensive incident data conseguem identificar systemic patterns que recur across multiple events, enquanto organizations com sparse data tratam cada incident como unique occurrence (Leape et al., 2009).',
+                    problem: 'Sem dados adequados, análises são superficiais, focando em proximate causes (human error) em vez de distal causes (system design). Isto resulta em interventions focadas em training ou discipline de individuals em vez de system redesign, falhando em prevent recurrence.'
+                },
+                'analise-intervencoes': {
+                    title: 'Análise → Intervenções Preventivas',
+                    subtitle: 'Como compreensão de causas gera mudanças de sistemas',
+                    mechanism: 'RCA eficaz identifica actionable recommendations que address system vulnerabilities. Translation de analysis findings para concrete interventions requer organizational capacity, resources, e accountability structures que ensure implementation (Vincent et al., 1998).',
+                    evidence: 'Apenas 30-40% de RCA recommendations são fully implemented dentro de 1 ano, com non-implementation associada a lack of accountability, resource constraints, e competing priorities (Kellogg et al., 2017).',
+                    problem: 'Muitas organizations fazem excellent analysis mas fail no implementation phase devido a lack of follow-through, creating "analysis paralysis" onde incidents são investigated mas systems unchanged. Isto demoraliza staff e reinforces cynicism sobre value de reporting.'
+                },
+                'intervencoes-erros': {
+                    title: 'Intervenções → Redução de Erros (delay)',
+                    subtitle: 'Como mudanças sistémicas previnem recorrência',
+                    mechanism: 'System improvements derivadas de learning cycle efectivamente removem latent conditions que permitiram incidents, reduzindo probability de future similar events. Delay substancial marca que benefits aparecem apenas após implementation completa e embedding de new practices.',
+                    evidence: 'Healthcare organizations com mature safety culture demonstram 40-60% reduction em preventable adverse events over 3-5 year periods através de systematic learning e system improvement (Weick & Sutcliffe, 2007).',
+                    problem: 'Long delay entre intervention e observable outcome cria political problem: decision-makers que approve investment may not be present para claim credit quando benefits materialize, reducing incentive para preventive investment versus reactive firefighting com more immediate visible "action".'
+                },
+                'erros-safety': {
+                    title: 'Erros → Clima de Blame',
+                    subtitle: 'Como eventos adversos destroem confiança se mal geridos',
+                    mechanism: 'Quando serious incidents occur, pressure para accountability frequentemente resulta em search for culpable individuals. Media, public, e executives demand "someone pay". Se organization responds punitivamente, destroys psychological safety instantaneamente, creating culture of silence para future events (Dekker, 2012).',
+                    evidence: 'Post-incident investigations que result em disciplinary action reduce incident reporting em affected units por 60-80% over subsequent 12 months, creating "spiral of silence" (Leonard et al., 2004).',
+                    problem: 'Punitive response a errors cria worst possible outcome: organization fails para learn (porque data stops flowing), E simultaneously demoralizes e alienates staff. Quebrar este loop requer fundamental shift em organizational culture de blame para accountability centrada em systems não individuals.'
+                },
+                // Ligações para outcome
+                'fragmentacao-outcome': {
+                    title: 'Fragmentação → Qualidade de Decisões',
+                    subtitle: 'Impacto directo da informação incompleta em outcomes clínicos',
+                    mechanism: 'Decisões clínicas baseiam-se fundamentalmente em informação disponível. Fragmentação informacional significa que clinicians fazem judgments sem acesso a relevant history, test results, ou treatment plans de outros settings. Graber (2013) demonstra que 70% de diagnostic errors envolvem inadequate information gathering.',
+                    evidence: 'Meta-análise demonstra que incomplete medical records associam-se com 2.5x increased risk de adverse events e 40% higher likelihood de medication errors (Singh et al., 2013).',
+                    problem: 'No caso ULSASI, fragmentação impediu recognition de pregnancy de alto-risco, resultando em fatal outcome que seria potencialmente evitável com informação completa sobre obstetric history e previous consultations.'
+                },
+                'override-outcome': {
+                    title: 'Override de Alertas → Qualidade de Decisões',
+                    subtitle: 'Como ignorar notificações elimina safety net tecnológico',
+                    mechanism: 'Clinical Decision Support Systems servem como cognitive backup, alertando para risks ou oversights que clinician pode miss sob pressure. Override sistemático elimina esta safety layer, deixando decision-making vulnerable a human cognitive limitations (Kawamoto et al., 2005).',
+                    evidence: 'Studies demonstram que appropriate CDSS alerts, quando followed, reduzem medication errors em 55% e diagnostic errors em 20%, mas apenas se override rates < 30% (Bright et al., 2012).',
+                    problem: 'Alert fatigue cria situation onde mesmo when system detects critical issue, professional dismisses automatically, negating entire investment em decision support infrastructure.'
+                },
+                'atalhos-outcome': {
+                    title: 'Atalhos → Qualidade de Decisões',
+                    subtitle: 'Impacto de procedure violations em safety outcomes',
+                    mechanism: 'Safety procedures existem porque protegem against low-probability high-consequence errors. Systematic omission aumenta risk exponentially através de accumulation de small vulnerabilities que align ocasionally para create perfect storm (Reason, 1997).',
+                    evidence: 'Checklist compliance correlates directly com outcomes: procedures com >90% compliance têm 70% fewer complications versus <50% compliance (Gawande, 2009).',
+                    problem: 'Cada shortcut parece insignificante isoladamente, mas combinação cria latent conditions. ULSASI case likely involved multiple small omissions que aggregated para create informational gap que proved fatal.'
+                }
+            };
+
+            // Definir nós
+            const nodes = [
+                { id: 'outcome', x: 750, y: 450, label: 'Qualidade de\nDecisões Clínicas', color: '#1e40af', size: 80 },
+                { id: 'fragmentacao', x: 300, y: 200, label: 'Fragmentação\nde Sistemas', color: '#dc2626', size: 60 },
+                { id: 'workarounds', x: 200, y: 350, label: 'Workarounds\nInformais', color: '#dc2626', size: 55 },
+                { id: 'normalizacao', x: 250, y: 520, label: 'Normalização\nde Desvios', color: '#dc2626', size: 55 },
+                { id: 'pressao', x: 400, y: 620, label: 'Pressão para\nIntegração', color: '#dc2626', size: 50 },
+                { id: 'alertas', x: 1200, y: 200, label: 'Volume de\nAlertas', color: '#ea580c', size: 55 },
+                { id: 'fatigue', x: 1350, y: 350, label: 'Fadiga\nCognitiva', color: '#ea580c', size: 55 },
+                { id: 'override', x: 1300, y: 520, label: 'Override\nSistemático', color: '#ea580c', size: 55 },
+                { id: 'confianca', x: 1150, y: 650, label: 'Confiança em\nTecnologia', color: '#ea580c', size: 55 },
+                { id: 'recursos', x: 950, y: 100, label: 'Constrangimentos\nOrçamentais', color: '#d97706', size: 55 },
+                { id: 'investimento', x: 600, y: 80, label: 'Investimento\nem IT', color: '#d97706', size: 50 },
+                { id: 'ineficiencias', x: 450, y: 150, label: 'Ineficiências\nOperacionais', color: '#d97706', size: 50 },
+                { id: 'temporal', x: 550, y: 300, label: 'Pressão\nTemporal', color: '#d97706', size: 50 },
+                { id: 'atalhos', x: 650, y: 400, label: 'Atalhos e\nOmissões', color: '#d97706', size: 50 },
+                { id: 'erros', x: 800, y: 280, label: 'Erros e\nNear-Misses', color: '#d97706', size: 50 },
+                { id: 'silos', x: 200, y: 750, label: 'Silos\nOrganizacionais', color: '#7c3aed', size: 55 },
+                { id: 'autonomia', x: 350, y: 850, label: 'Autonomia\nDecisional IT', color: '#7c3aed', size: 50 },
+                { id: 'heterogeneo', x: 550, y: 880, label: 'Sistemas\nHeterogéneos', color: '#7c3aed', size: 50 },
+                { id: 'incompatibilidade', x: 750, y: 850, label: 'Incompatibilidade\nTécnica', color: '#7c3aed', size: 55 },
+                { id: 'safety', x: 1050, y: 750, label: 'Psychological\nSafety', color: '#db2777', size: 55 },
+                { id: 'reporting', x: 1250, y: 800, label: 'Reporting de\nErros', color: '#db2777', size: 50 },
+                { id: 'dados', x: 1400, y: 680, label: 'Dados sobre\nFalhas', color: '#db2777', size: 50 },
+                { id: 'analise', x: 1350, y: 550, label: 'Root Cause\nAnalysis', color: '#db2777', size: 50 },
+                { id: 'intervencoes', x: 1200, y: 450, label: 'Intervenções\nPreventivas', color: '#db2777', size: 50 },
+            ];
+
+            // Definir ligações com IDs
+            const links = [
+                { id: 'fragmentacao-workarounds', from: 'fragmentacao', to: 'workarounds', polarity: '+', loop: 'R1', label: 'força' },
+                { id: 'workarounds-normalizacao', from: 'workarounds', to: 'normalizacao', polarity: '+', loop: 'R1', label: 'tornam-se' },
+                { id: 'normalizacao-pressao', from: 'normalizacao', to: 'pressao', polarity: '-', loop: 'R1', label: 'reduz' },
+                { id: 'pressao-fragmentacao', from: 'pressao', to: 'fragmentacao', polarity: '-', loop: 'R1', delay: true, label: 'impede correção' },
+                { id: 'fragmentacao-outcome', from: 'fragmentacao', to: 'outcome', polarity: '-', loop: 'R1', label: 'degrada' },
+                
+                { id: 'alertas-fatigue', from: 'alertas', to: 'fatigue', polarity: '+', loop: 'R2', label: 'gera' },
+                { id: 'fatigue-override', from: 'fatigue', to: 'override', polarity: '+', loop: 'R2', label: 'leva a' },
+                { id: 'override-confianca', from: 'override', to: 'confianca', polarity: '-', loop: 'R2', label: 'erode' },
+                { id: 'confianca-alertas', from: 'confianca', to: 'alertas', polarity: '+', loop: 'R2', label: 'mantém pobres' },
+                { id: 'override-outcome', from: 'override', to: 'outcome', polarity: '-', loop: 'R2', label: 'elimina proteção' },
+                
+                { id: 'recursos-investimento', from: 'recursos', to: 'investimento', polarity: '-', loop: 'R3', label: 'limita' },
+                { id: 'investimento-ineficiencias', from: 'investimento', to: 'ineficiencias', polarity: '-', loop: 'R3', delay: true, label: 'cria' },
+                { id: 'ineficiencias-temporal', from: 'ineficiencias', to: 'temporal', polarity: '+', loop: 'R3', label: 'aumenta' },
+                { id: 'temporal-atalhos', from: 'temporal', to: 'atalhos', polarity: '+', loop: 'R3', label: 'força' },
+                { id: 'atalhos-erros', from: 'atalhos', to: 'erros', polarity: '+', loop: 'R3', label: 'causa' },
+                { id: 'erros-recursos', from: 'erros', to: 'recursos', polarity: '+', loop: 'R3', delay: true, label: 'consome via crises' },
+                { id: 'atalhos-outcome', from: 'atalhos', to: 'outcome', polarity: '-', loop: 'R3', label: 'compromete' },
+                
+                { id: 'silos-autonomia', from: 'silos', to: 'autonomia', polarity: '+', loop: 'R4', label: 'permite' },
+                { id: 'autonomia-heterogeneo', from: 'autonomia', to: 'heterogeneo', polarity: '+', loop: 'R4', label: 'resulta em' },
+                { id: 'heterogeneo-incompatibilidade', from: 'heterogeneo', to: 'incompatibilidade', polarity: '+', loop: 'R4', label: 'cria' },
+                { id: 'incompatibilidade-fragmentacao', from: 'incompatibilidade', to: 'fragmentacao', polarity: '+', loop: 'R4', label: 'causa' },
+                { id: 'incompatibilidade-silos', from: 'incompatibilidade', to: 'silos', polarity: '+', loop: 'R4', delay: true, label: 'reforça' },
+                
+                { id: 'safety-reporting', from: 'safety', to: 'reporting', polarity: '+', loop: 'R5', label: 'habilita' },
+                { id: 'reporting-dados', from: 'reporting', to: 'dados', polarity: '+', loop: 'R5', label: 'gera' },
+                { id: 'dados-analise', from: 'dados', to: 'analise', polarity: '+', loop: 'R5', label: 'alimenta' },
+                { id: 'analise-intervencoes', from: 'analise', to: 'intervencoes', polarity: '+', loop: 'R5', label: 'produz' },
+                { id: 'intervencoes-erros', from: 'intervencoes', to: 'erros', polarity: '-', loop: 'R5', delay: true, label: 'previne' },
+                { id: 'erros-safety', from: 'erros', to: 'safety', polarity: '-', loop: 'R5', label: 'destroi se mal geridos' },
+            ];
+
+            const loops = [
+                {
+                    id: 'R1',
+                    name: 'R1: Normalização de Fragmentação',
+                    description: 'Drift into failure através de adaptação e aceitação progressiva',
+                    color: '#dc2626',
+                    type: 'reinforcing'
+                },
+                {
+                    id: 'R2',
+                    name: 'R2: Alert Fatigue',
+                    description: 'Erosão de confiança através de notificações excessivas',
+                    color: '#ea580c',
+                    type: 'reinforcing'
+                },
+                {
+                    id: 'R3',
+                    name: 'R3: Espiral de Recursos',
+                    description: 'Subinvestimento gerando crises que consomem recursos',
+                    color: '#d97706',
+                    type: 'reinforcing'
+                },
+                {
+                    id: 'R4',
+                    name: 'R4: Silos Organizacionais',
+                    description: 'Lock-in institucional através de incompatibilidade técnica',
+                    color: '#7c3aed',
+                    type: 'reinforcing'
+                },
+                {
+                    id: 'R5',
+                    name: 'R5: Falha de Learning',
+                    description: 'Bloqueio de aprendizagem organizacional por cultura punitiva',
+                    color: '#db2777',
+                    type: 'reinforcing'
+                },
+            ];
+
+            const getNodeById = (id) => nodes.find(n => n.id === id);
+
+            const createPath = (from, to, curve = 30) => {
+                const fromNode = getNodeById(from);
+                const toNode = getNodeById(to);
+                
+                const dx = toNode.x - fromNode.x;
+                const dy = toNode.y - fromNode.y;
+                
+                const midX = (fromNode.x + toNode.x) / 2;
+                const midY = (fromNode.y + toNode.y) / 2;
+                
+                const angle = Math.atan2(dy, dx) + Math.PI / 2;
+                const controlX = midX + Math.cos(angle) * curve;
+                const controlY = midY + Math.sin(angle) * curve;
+                
+                return `M ${fromNode.x} ${fromNode.y} Q ${controlX} ${controlY} ${toNode.x} ${toNode.y}`;
+            };
+
+            const handleLoopClick = (loopId) => {
+                setSelectedLoop(selectedLoop === loopId ? null : loopId);
+                setSelectedLink(null);
+            };
+
+            const handleLinkClick = (linkId) => {
+                setSelectedLink(linkId);
+            };
+
+            const handleNodeHover = (node, event) => {
+                const tooltips = {
+                    'outcome': 'Variável central: Qualidade das decisões clínicas é afetada por todos os loops do sistema. Representa outcome crítico para patient safety.',
+                    'fragmentacao': 'Sistemas de informação não integrados entre cuidados primários e hospital, impossibilitando visão longitudinal do paciente.',
+                    'workarounds': 'Soluções informais desenvolvidas por profissionais para compensar falhas tecnológicas. Demonstram resilience mas mascaram problemas.',
+                    'normalizacao': 'Processo onde práticas subóptimas progressivamente se tornam "a forma normal de trabalhar", removendo sense of urgency.',
+                    'pressao': 'Urgência política e organizacional percebida para investir em integração de sistemas e resolver fragmentação.',
+                    'alertas': 'Notificações clínicas automáticas geradas pelos sistemas. Quando mal calibradas, geram mais noise que signal.',
+                    'fatigue': 'Exaustão cognitiva resultante de avaliar constantemente alertas irrelevantes, esgotando recursos atencionais.',
+                    'override': 'Comportamento automático de dismissar alertas sem avaliação, desenvolvido como coping mechanism para alert fatigue.',
+                    'confianca': 'Nível de confiança que profissionais depositam nas recomendações e alertas dos sistemas tecnológicos.',
+                    'recursos': 'Limitações orçamentais crónicas que afetam capacidade de investimento em infraestruturas e formação.',
+                    'investimento': 'Recursos financeiros efectivamente alocados para tecnologia de informação, training, e modernização.',
+                    'ineficiencias': 'Processos operacionais lentos, duplicados, ou desnecessários que consomem tempo clínico produtivo.',
+                    'temporal': 'Pressão de tempo experienciada por profissionais em contexto clínico, particularmente em urgências.',
+                    'atalhos': 'Omissão deliberada de passos de procedimentos sob pressão temporal, criando vulnerabilidades.',
+                    'erros': 'Eventos adversos e near-misses resultantes de falhas sistémicas e alinhamento de vulnerabilidades.',
+                    'silos': 'Separação organizacional entre cuidados primários e hospitalares, mantendo identidades e culturas distintas.',
+                    'autonomia': 'Capacidade de unidades organizacionais decidirem independentemente sobre aquisições e processos de IT.',
+                    'heterogeneo': 'Diversidade de plataformas tecnológicas não coordenadas adoptadas por diferentes unidades.',
+                    'incompatibilidade': 'Impossibilidade técnica de sistemas comunicarem entre si devido a standards e arquitecturas divergentes.',
+                    'safety': 'Ambiente psicológico onde profissionais se sentem seguros para reportar erros e questionar práticas.',
+                    'reporting': 'Notificação voluntária de erros, near-misses, e problemas sistémicos através de canais formais.',
+                    'dados': 'Informação acumulada sobre falhas sistémicas, padrões de erros, e vulnerabilidades organizacionais.',
+                    'analise': 'Investigação sistemática e profunda das causas de eventos adversos usando métodos como RCA.',
+                    'intervencoes': 'Mudanças de sistemas, políticas, e processos implementadas baseadas em aprendizagem de incidentes.'
+                };
+                
+                setTooltip({
+                    show: true,
+                    x: event.clientX + 15,
+                    y: event.clientY + 15,
+                    text: tooltips[node.id] || node.label,
+                    title: node.label.replace('\n', ' ')
+                });
+            };
+
+            const handleLinkHover = (link, event) => {
+                const explanation = linkExplanations[link.id];
+                if (explanation) {
+                    setTooltip({
+                        show: true,
+                        x: event.clientX + 15,
+                        y: event.clientY + 15,
+                        title: explanation.title,
+                        text: `${explanation.subtitle}\n\nClique para explorar em detalhe.`
+                    });
+                }
+            };
+
+            const handleMouseLeave = () => {
+                setTooltip({ show: false, x: 0, y: 0, text: '', title: '' });
+            };
+
+            const renderDetailPanel = () => {
+                if (!selectedLink || !linkExplanations[selectedLink]) return null;
+                
+                const explanation = linkExplanations[selectedLink];
+                
+                return (
+                    <div className="detail-panel">
+                        <h3>{explanation.title}</h3>
+                        <div className="subtitle">{explanation.subtitle}</div>
+                        
+                        <div className="detail-section">
+                            <h4>🔬 Mecanismo Causal</h4>
+                            <p>{explanation.mechanism}</p>
+                        </div>
+                        
+                        <div className="detail-section">
+                            <h4>📊 Evidência Empírica</h4>
+                            <div className="evidence-box">
+                                {explanation.evidence}
+                            </div>
+                        </div>
+                        
+                        <div className="detail-section">
+                            <h4>⚠️ Problema Sistémico</h4>
+                            <p>{explanation.problem}</p>
+                        </div>
+                        
+                        <button className="close-detail" onClick={() => setSelectedLink(null)}>
+                            Fechar Exploração
+                        </button>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <div className="header-content">
+                            <h1>Dinâmica Sistémica das Falhas Informacionais</h1>
+                            <p>Modelo interactivo de Causal Loops no caso ULSASI: explore como interações entre tecnologia, processos e cultura criam círculos viciosos auto-reforçadores</p>
+                        </div>
+                    </div>
+                    
+                    <div className="main-content">
+                        <div className="left-panel">
+                            <div className="legend">
+                                <h3>📖 Compreender a Notação</h3>
+                                <div className="legend-grid">
+                                    <div className="legend-item">
+                                        <div className="legend-symbol" style={{background: '#dc2626', borderRadius: '50%'}}></div>
+                                        <span>Loops Reforçadores (R) - amplificam</span>
+                                    </div>
+                                    <div className="legend-item">
+                                        <div className="legend-symbol" style={{color: '#16a34a', fontSize: '1.4rem'}}>+</div>
+                                        <span>Polaridade (+): ↑A causa ↑B</span>
+                                    </div>
+                                    <div className="legend-item">
+                                        <div className="legend-symbol" style={{color: '#dc2626', fontSize: '1.4rem'}}>−</div>
+                                        <span>Polaridade (−): ↑A causa ↓B</span>
+                                    </div>
+                                    <div className="legend-item">
+                                        <div className="legend-symbol" style={{fontSize: '1.2rem'}}>||</div>
+                                        <span>Delay temporal - efeito não imediato</span>
+                                    </div>
+                                    <div className="legend-item">
+                                        <div className="legend-symbol" style={{background: '#1e40af', borderRadius: '50%'}}></div>
+                                        <span><strong>Outcome Central</strong> - Qualidade</span>
+                                    </div>
+                                    <div className="legend-item">
+                                        <div className="legend-symbol" style={{color: '#3b82f6', fontSize: '1.3rem'}}>🖱️</div>
+                                        <span>Clique em setas para explorar</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="controls">
+                                <h3>🎯 Explorar Loops Individuais</h3>
+                                <div className="controls-subtitle">Clique em cada loop para destacar no diagrama. Clique nas setas para análise detalhada.</div>
+                                <div className="loop-buttons">
+                                    {loops.map(loop => (
+                                        <button
+                                            key={loop.id}
+                                            className={`loop-button loop-${loop.id.toLowerCase()} ${selectedLoop === loop.id ? 'active' : ''}`}
+                                            onClick={() => handleLoopClick(loop.id)}
+                                        >
+                                            <strong>{loop.name}</strong>
+                                            <div style={{fontSize: '0.85rem', marginTop: '6px', opacity: 0.9}}>
+                                                {loop.description}
+                                            </div>
+                                        </button>
+                                    ))}
+                                    <button
+                                        className="loop-button loop-all"
+                                        onClick={() => handleLoopClick(null)}
+                                    >
+                                        <strong>Visualizar Tudo</strong>
+                                        <div style={{fontSize: '0.85rem', marginTop: '6px', opacity: 0.9}}>
+                                            Mostrar todos os loops simultaneamente
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="diagram-container">
+                                <div className="diagram-title">
+                                    Estrutura de Feedback do Sistema ULSASI
+                                </div>
+                                <svg ref={svgRef} className="svg-container" viewBox="0 0 1500 950">
+                                    <defs>
+                                        {loops.map(loop => (
+                                            <marker
+                                                key={`arrow-${loop.id}`}
+                                                id={`arrow-${loop.id}`}
+                                                markerWidth="12"
+                                                markerHeight="12"
+                                                refX="10"
+                                                refY="3"
+                                                orient="auto"
+                                                markerUnits="strokeWidth"
+                                            >
+                                                <path d="M0,0 L0,6 L9,3 z" fill={loop.color} />
+                                            </marker>
+                                        ))}
+                                    </defs>
+
+                                    {/* Renderizar ligações */}
+                                    {links.map((link, idx) => {
+                                        const loop = loops.find(l => l.id === link.loop);
+                                        const isHighlighted = !selectedLoop || selectedLoop === link.loop;
+                                        const isSelected = selectedLink === link.id;
+                                        const fromNode = getNodeById(link.from);
+                                        const toNode = getNodeById(link.to);
+                                        const midX = (fromNode.x + toNode.x) / 2;
+                                        const midY = (fromNode.y + toNode.y) / 2 - 40;
+                                        
+                                        return (
+                                            <g 
+                                                key={`link-${idx}`}
+                                                className="link-group"
+                                                onClick={() => handleLinkClick(link.id)}
+                                                onMouseEnter={(e) => handleLinkHover(link, e)}
+                                                onMouseLeave={handleMouseLeave}
+                                            >
+                                                <path
+                                                    className={`link ${isHighlighted || isSelected ? 'highlighted' : 'dimmed'}`}
+                                                    d={createPath(link.from, link.to, 40)}
+                                                    stroke={loop.color}
+                                                    strokeWidth={isSelected ? 6 : undefined}
+                                                    markerEnd={`url(#arrow-${link.loop})`}
+                                                />
+                                                {/* Polaridade */}
+                                                <text
+                                                    className="link-label"
+                                                    x={midX}
+                                                    y={midY}
+                                                    fill={loop.color}
+                                                    fontSize="15"
+                                                    fontWeight="bold"
+                                                    textAnchor="middle"
+                                                    opacity={isHighlighted || isSelected ? 1 : 0.3}
+                                                >
+                                                    {link.polarity}
+                                                </text>
+                                                {/* Delay marker */}
+                                                {link.delay && (
+                                                    <text
+                                                        x={midX}
+                                                        y={midY + 18}
+                                                        fill={loop.color}
+                                                        fontSize="18"
+                                                        fontWeight="bold"
+                                                        textAnchor="middle"
+                                                        opacity={isHighlighted || isSelected ? 1 : 0.3}
+                                                    >
+                                                        ||
+                                                    </text>
+                                                )}
+                                                {/* Label descritivo */}
+                                                <text
+                                                    className="link-label"
+                                                    x={midX}
+                                                    y={midY - 15}
+                                                    fill={loop.color}
+                                                    fontSize="11"
+                                                    fontWeight="600"
+                                                    textAnchor="middle"
+                                                    opacity={isHighlighted || isSelected ? 0.9 : 0.2}
+                                                    fontStyle="italic"
+                                                >
+                                                    {link.label}
+                                                </text>
+                                            </g>
+                                        );
+                                    })}
+
+                                    {/* Renderizar nós */}
+                                    {nodes.map(node => {
+                                        const nodeLinks = links.filter(l => l.from === node.id || l.to === node.id);
+                                        const affectedBySelectedLoop = !selectedLoop || nodeLinks.some(l => l.loop === selectedLoop);
+                                        
+                                        return (
+                                            <g
+                                                key={node.id}
+                                                className="node"
+                                                onMouseEnter={(e) => handleNodeHover(node, e)}
+                                                onMouseLeave={handleMouseLeave}
+                                            >
+                                                <circle
+                                                    cx={node.x}
+                                                    cy={node.y}
+                                                    r={node.size}
+                                                    fill={node.color}
+                                                    stroke="white"
+                                                    strokeWidth={affectedBySelectedLoop ? 3 : 1.5}
+                                                    opacity={affectedBySelectedLoop ? 1 : 0.3}
+                                                />
+                                                <text
+                                                    x={node.x}
+                                                    y={node.y}
+                                                    fill="white"
+                                                    textAnchor="middle"
+                                                    dominantBaseline="middle"
+                                                    opacity={affectedBySelectedLoop ? 1 : 0.4}
+                                                >
+                                                    {node.label.split('\n').map((line, i) => (
+                                                        <tspan key={i} x={node.x} dy={i === 0 ? 0 : '1.2em'}>
+                                                            {line}
+                                                        </tspan>
+                                                    ))}
+                                                </text>
+                                            </g>
+                                        );
+                                    })}
+
+                                    {/* Labels dos loops */}
+                                    <text x="250" y="400" className={`loop-label ${selectedLoop === 'R1' ? 'highlighted' : ''}`} fill="#dc2626" opacity={!selectedLoop || selectedLoop === 'R1' ? 1 : 0.3}>R1</text>
+                                    <text x="1250" y="400" className={`loop-label ${selectedLoop === 'R2' ? 'highlighted' : ''}`} fill="#ea580c" opacity={!selectedLoop || selectedLoop === 'R2' ? 1 : 0.3}>R2</text>
+                                    <text x="650" y="200" className={`loop-label ${selectedLoop === 'R3' ? 'highlighted' : ''}`} fill="#d97706" opacity={!selectedLoop || selectedLoop === 'R3' ? 1 : 0.3}>R3</text>
+                                    <text x="500" y="800" className={`loop-label ${selectedLoop === 'R4' ? 'highlighted' : ''}`} fill="#7c3aed" opacity={!selectedLoop || selectedLoop === 'R4' ? 1 : 0.3}>R4</text>
+                                    <text x="1250" y="650" className={`loop-label ${selectedLoop === 'R5' ? 'highlighted' : ''}`} fill="#db2777" opacity={!selectedLoop || selectedLoop === 'R5' ? 1 : 0.3}>R5</text>
+                                </svg>
+                            </div>
+
+                            <div className="info-banner">
+                                <h4>💡 Como Utilizar Este Modelo</h4>
+                                <p><strong>1. Visão Geral:</strong> Observe como cinco loops reforçadores (R1-R5) interagem criando dinâmica sistémica disfuncional.</p>
+                                <p><strong>2. Exploração por Loop:</strong> Clique nos botões coloridos para isolar e compreender cada círculo vicioso individualmente.</p>
+                                <p><strong>3. Análise Detalhada:</strong> Clique em qualquer seta para aceder a explicação académica profunda sobre aquela relação causal específica, incluindo mecanismos, evidência empírica, e problemas sistémicos.</p>
+                                <p><strong>4. Interpretação:</strong> Loops reforçadores amplificam mudanças - quando activados, deterioram progressivamente o sistema. Ausência de loops equilibradores significa que o sistema não se auto-corrige, requerendo intervenção externa deliberada.</p>
+                            </div>
+                        </div>
+
+                        <div className={`side-panel ${selectedLink ? '' : 'collapsed'}`}>
+                            {renderDetailPanel()}
+                        </div>
+                    </div>
+
+                    {tooltip.show && (
+                        <div
+                            className="tooltip"
+                            style={{
+                                left: `${tooltip.x}px`,
+                                top: `${tooltip.y}px`,
+                            }}
+                        >
+                            {tooltip.title && <strong>{tooltip.title}</strong>}
+                            {tooltip.text}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<CausalLoopDiagram />, document.getElementById('root'));
+    </script>
+</body>
+</html>
